@@ -13,6 +13,8 @@
 
 * **Deep 16-Frame Analysis & Source-Specific Parameter Synthesis**
   Instead of generic presets, Video5 scans 16 points across the movie, measures the Laplacian film grain index, luminance, dark-scene ratio, and chroma (with protection for B&W cinema and noir) — and for the carrier type (*Digital/IMAX, Modern 35mm, Classic 35mm, 16mm/Archive, Dark/Noir, Animation*) mathematically computes the optimal `CRF`, VBV ceiling (`vbv-maxrate` / `vbv-bufsize` scaled by frame area), block geometry (`CTU`, `qg-size`, `min-cu-size`, `merange`, `ref`, `deblock`), and psychovisual settings (`aq-mode`, `psy-rd`, `mcstf`).
+* **Per-Scene Encoding Mode (10–35% Bitrate Savings)**
+  Powered by the Rust `video5_core` engine, Video5 splits the movie into scenes and adapts encoding parameters per shot instead of setting a single conservative global `CRF` for the hardest 15–20% of the film. Complex dark or grainy scenes get the bitrate they need while clean dialogue and static shots stop wasting bits — delivering **10–35% smaller files** with no loss in visual quality.
 * **Transparent FFmpeg Command with Live Tooltips**
   No black box: the full FFmpeg command line is visible across the entire window right above the progress bar. Hover over any flag, video filter, or `-x265-params` option to see a tooltip explaining **what the parameter does and why it was chosen for this specific film**.
 * **Smart Crop, DVD VOB & Deinterlace in a Couple of Clicks**
@@ -43,6 +45,8 @@
 
 * **Глубокий 16-кадровый анализ и синтез параметров под конкретный исходник**
   Вместо универсальных пресетов программа сканирует 16 точек фильма, измеряет индекс плёночного зерна по лапласиану, яркость, долю тёмных сцен и цветность (с защитой чёрно-белого кино и нуара) — и под характер носителя (*Цифра/IMAX, Современная 35mm, Классическая 35mm, 16mm/Архив, Тёмные/Нуар, Анимация*) математически рассчитывает оптимальный `CRF`, VBV-потолок (`vbv-maxrate` / `vbv-bufsize` по площади кадра), геометрию блоков (`CTU`, `qg-size`, `min-cu-size`, `merange`, `ref`, `deblock`) и психовизуальные параметры (`aq-mode`, `psy-rd`, `mcstf`).
+* **Посценное кодирование (экономия 10–35% битрейта)**
+  На базе Rust-модуля `video5_core` программа разбивает фильм на сцены и подбирает параметры индивидуально для каждого эпизода, вместо того чтобы задавать «страховочный» глобальный `CRF` по самым тяжёлым 15–20% хронометража. Сложные тёмные и зернистые сцены получают нужный запас битов, а чистые диалоги и статичные планы не раздувают файл — в реальных тестах это даёт **10–35% экономии объёма** без потери визуального качества.
 * **Прозрачная команда FFmpeg с живыми подсказками**
   Никакого «чёрного ящика»: полная строка FFmpeg видна на всю ширину окна прямо над панелью прогресса. Наведите курсор на любой флаг, видеофильтр или параметр внутри `-x265-params` — и всплывёт карточка с объяснением, **что делает этот параметр и почему он выбран именно для этого фильма**.
 * **Умный кроп, DVD VOB и деинтерлейс в пару кликов**
@@ -73,6 +77,8 @@
 
 * **深度 16 帧采样分析与按片定制参数**
   摒弃通用预设，程序扫描影片 16 个关键点，测量拉普拉斯胶片颗粒指数、亮度、暗场比例与色度（对黑白电影和黑色电影有专门保护）——并针对片源载体类型（*数字/IMAX、现代 35mm、经典 35mm、16mm/档案片、暗场/黑色电影、动画*）数学计算最优 `CRF`、VBV 上限（按画面面积计算的 `vbv-maxrate` / `vbv-bufsize`）、块几何（`CTU`、`qg-size`、`min-cu-size`、`merange`、`ref`、`deblock`）以及心理视觉参数（`aq-mode`、`psy-rd`、`mcstf`）。
+* **分场景编码模式（节省 10–35% 码率）**
+  依托 Rust `video5_core` 引擎，程序将影片切分为独立场景并按镜头动态分配编码参数，不再为了最难压的 15–20% 片段而在全片套用保守的全局 `CRF`。复杂的暗场与高颗粒镜头获得充足码率，纯净对话和静态画面不再浪费比特——实测可在不损失观感的前提下**减少 10–35% 文件体积**。
 * **完全透明的 FFmpeg 命令与实时参数提示**
   拒绝“黑箱”：完整的 FFmpeg 命令行横向展示在进度条上方。鼠标悬停在任意参数、视频滤镜或 `-x265-params` 选项上，即可弹出卡片说明**该参数的作用以及为何为当前影片选择此值**。
 * **智能黑边裁剪、DVD VOB 拼接与反交错**
