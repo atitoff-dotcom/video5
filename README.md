@@ -3,9 +3,9 @@
 <details>
 <summary>🇬🇧 English</summary>
 
-## Video5 — Automated x265 (HEVC 10-bit) Calibration Tool for Releasers
+## Video5 — Automated x265, SVT-AV1-HDR & x264 Calibration Tool for Releasers
 
-**Video5** is not another GUI wrapper around blind presets, but an **engineering tool for video signal analysis and mathematical codec parameter synthesis**. Forget "eyeballed" templates, endless batch scripts, and manual track muxing — the app first measures the physical characteristics of a specific film, then computes the encoding geometry and `x265-params` from source analysis to the final MKV.
+**Video5** is not another GUI wrapper around blind presets, but an **engineering tool for video signal analysis and mathematical codec parameter synthesis** covering **x265 (HEVC 10-bit)**, **SVT-AV1-HDR (`libsvtav1`)**, and **x264 (AVC 8/10-bit)**. Forget "eyeballed" templates, endless batch scripts, and manual track muxing — the app first measures the physical characteristics of a specific film, then computes the encoding geometry and codec parameters from source analysis to the final MKV.
 
 ---
 
@@ -13,14 +13,14 @@
 
 * **Deep 16-Frame Analysis & Source-Specific Parameter Synthesis**
   Instead of generic presets, Video5 scans 16 points across the movie, measures the Laplacian film grain index, luminance, dark-scene ratio, and chroma (with protection for B&W cinema and noir) — and for the carrier type (*Digital/IMAX, Modern 35mm, Classic 35mm, 16mm/Archive, Dark/Noir, Animation*) mathematically computes the optimal `CRF`, VBV ceiling (`vbv-maxrate` / `vbv-bufsize` scaled by frame area), block geometry (`CTU`, `qg-size`, `min-cu-size`, `merange`, `ref`, `deblock`), and psychovisual settings (`aq-mode`, `psy-rd`, `mcstf`).
-* **Per-Scene Encoding Mode (10–35% Bitrate Savings)**
-  Powered by the Rust `video5_core` engine, Video5 splits the movie into scenes and adapts encoding parameters per shot instead of setting a single conservative global `CRF` for the hardest 15–20% of the film. Complex dark or grainy scenes get the bitrate they need while clean dialogue and static shots stop wasting bits — delivering **10–35% smaller files** with no loss in visual quality.
+* **Single-Pass Per-Scene Encoding for x265 & SVT-AV1 (10–35% Bitrate Savings)**
+  Powered by the Rust `video5_core` engine (PyO3 + Rayon), Video5 performs scene cut detection, 10-bit grain/motion/banding auditing, and audio demuxing in a single sequential pass, adapting encoding parameters per shot instead of setting a conservative global `CRF` for the hardest 15–20% of the film — delivering **10–35% smaller files** with no loss in visual quality.
 * **Transparent FFmpeg Command with Live Tooltips**
-  No black box: the full FFmpeg command line is visible across the entire window right above the progress bar. Hover over any flag, video filter, or `-x265-params` option to see a tooltip explaining **what the parameter does and why it was chosen for this specific film**.
-* **Smart Crop, DVD VOB & Deinterlace in a Couple of Clicks**
-  Automatic black-bar detection with visual frame verification, seamless joining of sequential DVD `VTS_XX_1..N.VOB` files, extraction of the original 16-color subtitle palette from `.IFO`, and interlace detection (`idet` + `bwdif`).
-* **Adaptive UHD HDR10 → SDR Tonemapping & Grain-Aware Downscaling**
-  When downscaling 4K UHD to 1080p/720p, Video5 reads the UHD master's peak luminance in nits (`MaxCLL` / `Mastering display`), enables dynamic peak detection (`peak_detect=true`) in `libplacebo` (`bt.2446a`, `spline`, `st2094-40`, etc.), and tunes `contrast_recovery` to scene brightness and dark-frame share — preventing blown-out highlights and crushed shadows. Based on the measured grain index, it automatically picks the downscaling kernel (`ewa_lanczossharp` for clean digital/animation, `spline36` for modern 35mm and noir, `mitchell` for grainy classic 35mm and 16mm without ringing or "sand"), or preserves true **HDR10 (`SMPTE ST 2086`, BT.2020 PQ)** with source metadata passthrough. For faded or color-shifted transfers, a built-in **16-frame auto color balance** (off by default) generates Photoshop curves (`.acv`) with instant Before/After preview across all 16 full frames.
+  No black box: the full FFmpeg command line is visible across the entire window right above the progress bar. Hover over any flag, video filter, `-x265-params`, or `-svtav1-params` option to see a tooltip explaining **what the parameter does and why it was chosen for this specific film**.
+* **Smart Crop, DVD VOB & Hybrid Telecine / Deinterlace**
+  Automatic black-bar detection with visual frame verification, seamless joining of sequential DVD `VTS_XX_1..N.VOB` files, extraction of the original 16-color subtitle palette from `.IFO`, and smart detection of interlacing and hybrid Soft+Hard telecine (`bwdif`, `bwdif 2×`, `ivtc`, `fieldmatch`).
+* **Adaptive UHD HDR10 → SDR Tonemapping, Tone Curves & Grain-Aware Downscaling**
+  When downscaling 4K UHD to 1080p/720p, Video5 reads the UHD master's peak luminance in nits (`MaxCLL` / `Mastering display`), enables dynamic peak detection (`peak_detect=true`) in `libplacebo` (`bt.2446a`, `spline`, `st2094-40`, etc.), and tunes `contrast_recovery` to scene brightness and dark-frame share. Based on the measured grain index, it automatically picks the downscaling kernel (`ewa_lanczossharp`, `spline36`, or `mitchell`), or preserves true **HDR10 (`SMPTE ST 2086`, BT.2020 PQ)**. A built-in **16-frame Adobe `.acv` curves & saturation editor** combines auto color balance with independent **Shadows** and **Highlights** tone lift curves and live **Saturation** control with instant Before/After preview across all 16 frames.
 * **Flexible Audio Processing & Clean MKV Muxing**
   For mono and stereo (`1.0 / 2.0`), choose **Opus** (`opusenc`), **AAC (MP4)**, or **Copy** (direct stream copy without re-encoding; multichannel `5.1+` tracks are skipped in copy mode for manual muxing if needed). A dedicated **"Loudnorm normalization"** toggle (enabled by default, `-16.0 LUFS`) controls two-pass EBU R128 loudness normalization. The final container is muxed via `mkvmerge`, preserving chapters and subtitles.
 * **10×15s Test Encode Before the Full Run**
@@ -35,9 +35,9 @@
 <details>
 <summary>🇷🇺 Русский</summary>
 
-## Video5 — инструмент автоматической калибровки x265 (HEVC 10-bit) для релизеров
+## Video5 — инструмент автоматической калибровки x265, SVT-AV1-HDR и x264 для релизеров
 
-**Video5** — это не очередная графическая оболочка со слепыми пресетами, а **инженерный инструмент анализа видеосигнала и математического синтеза параметров кодека**. Забудьте о шаблонах «на глаз», бесконечных батниках и ручной сборке дорожек — программа сначала измеряет физические характеристики конкретного фильма, а затем скрупулёзно рассчитывает геометрию кодирования и флаги `x265-params` от разбора исходника до готового MKV.
+**Video5** — это не очередная графическая оболочка со слепыми пресетами, а **инженерный инструмент анализа видеосигнала и математического синтеза параметров кодека** для **x265 (HEVC 10-bit)**, **SVT-AV1-HDR (`libsvtav1`)** и **x264 (AVC 8/10-bit)**. Забудьте о шаблонах «на глаз», бесконечных батниках и ручной сборке дорожек — программа сначала измеряет физические характеристики конкретного фильма, а затем скрупулёзно рассчитывает геометрию кодирования и параметры кодека от разбора исходника до готового MKV.
 
 ---
 
@@ -45,14 +45,14 @@
 
 * **Глубокий 16-кадровый анализ и синтез параметров под конкретный исходник**
   Вместо универсальных пресетов программа сканирует 16 точек фильма, измеряет индекс плёночного зерна по лапласиану, яркость, долю тёмных сцен и цветность (с защитой чёрно-белого кино и нуара) — и под характер носителя (*Цифра/IMAX, Современная 35mm, Классическая 35mm, 16mm/Архив, Тёмные/Нуар, Анимация*) математически рассчитывает оптимальный `CRF`, VBV-потолок (`vbv-maxrate` / `vbv-bufsize` по площади кадра), геометрию блоков (`CTU`, `qg-size`, `min-cu-size`, `merange`, `ref`, `deblock`) и психовизуальные параметры (`aq-mode`, `psy-rd`, `mcstf`).
-* **Посценное кодирование (экономия 10–35% битрейта)**
-  На базе Rust-модуля `video5_core` программа разбивает фильм на сцены и подбирает параметры индивидуально для каждого эпизода, вместо того чтобы задавать «страховочный» глобальный `CRF` по самым тяжёлым 15–20% хронометража. Сложные тёмные и зернистые сцены получают нужный запас битов, а чистые диалоги и статичные планы не раздувают файл — в реальных тестах это даёт **10–35% экономии объёма** без потери визуального качества.
+* **Однопроходное посценное кодирование для x265 и SVT-AV1 (экономия 10–35% битрейта)**
+  На базе Rust-модуля `video5_core` (PyO3 + Rayon) программа за один последовательный проход находит склейки, проводит 10-битный аудит зерна/движения/бандинга и извлекает аудиодорожки, подбирая параметры индивидуально для каждой сцены — в реальных тестах это даёт **10–35% экономии объёма** без потери визуального качества.
 * **Прозрачная команда FFmpeg с живыми подсказками**
-  Никакого «чёрного ящика»: полная строка FFmpeg видна на всю ширину окна прямо над панелью прогресса. Наведите курсор на любой флаг, видеофильтр или параметр внутри `-x265-params` — и всплывёт карточка с объяснением, **что делает этот параметр и почему он выбран именно для этого фильма**.
-* **Умный кроп, DVD VOB и деинтерлейс в пару кликов**
-  Автопоиск чёрных полос с визуальной проверкой по кадрам, автоматическая склейка последовательных DVD `VTS_XX_1..N.VOB` без разрывов, извлечение оригинальной 16-цветной палитры субтитров из `.IFO` и детектор интерлейса (`idet` + `bwdif`).
-* **Адаптивный тонмаппинг UHD HDR10 → SDR и умный даунскейл под зерно**
-  При сжатии 4K UHD в 1080p/720p программа считывает пик яркости UHD-мастера в нитах (`MaxCLL` / `Mastering display`), включает динамический детектор пиков (`peak_detect=true`) в `libplacebo` (`bt.2446a`, `spline`, `st2094-40` и др.) и подстраивает восстановление локального контраста (`contrast_recovery`) под яркость сцен и долю тёмных кадров, защищая блики от выгорания, а тени от провала. Под измеренный индекс зерна автоматически подбирается алгоритм даунскейла (`ewa_lanczossharp` для чистой цифры и анимации, `spline36` для современной 35mm плёнки и нуара, `mitchell` для зернистой классической 35mm и 16mm плёнки без «песка» и звона), либо сохраняется честный **HDR10 (`SMPTE ST 2086`, BT.2020 PQ)** с переносом метаданных из исходника. Для выцветших или ушедших в оттенок трансферов встроен **автобаланс цвета по 16 кадрам** (отключён по умолчанию) с генерацией кривых Photoshop (`.acv`) и мгновенным предпросмотром «До / После» на всех 16 полных кадрах фильма.
+  Никакого «чёрного ящика»: полная строка FFmpeg видна на всю ширину окна прямо над панелью прогресса. Наведите курсор на любой флаг, видеофильтр или параметр внутри `-x265-params` / `-svtav1-params` — и всплывёт карточка с объяснением, **что делает этот параметр и почему он выбран именно для этого фильма**.
+* **Умный кроп, DVD VOB и деинтерлейс / гибридный телесин**
+  Автопоиск чёрных полос с визуальной проверкой по кадрам, склейка последовательных DVD `VTS_XX_1..N.VOB`, извлечение 16-цветной палитры субтитров из `.IFO` и автоматическая детекция интерлейса и гибридного Soft+Hard телесина (`bwdif`, `bwdif 2×`, `ivtc`, `fieldmatch`).
+* **Адаптивный тонмаппинг UHD HDR10 → SDR, тональные кривые и умный даунскейл под зерно**
+
 * **Гибкая работа со звуком и чистая сборка MKV**
   Для моно и стерео (`1.0 / 2.0`) доступен выбор формата: **Opus** (`opusenc`), **AAC (MP4)** или **Без кодирования** (прямое копирование дорожек без пережатия; многоканальные `5.1+` в режиме копирования пропускаются для ручного муксинга при необходимости). Отдельная галочка **«Нормализация loudnorm»** (включена по умолчанию, `-16.0 LUFS`) управляет двухпроходным выравниванием громкости по стандарту EBU R128. Финальный контейнер собирается через `mkvmerge` с сохранением глав и субтитров.
 * **Тест 10×15 секунд перед полным прогоном**
